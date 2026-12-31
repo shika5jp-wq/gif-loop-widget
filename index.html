@@ -7,106 +7,59 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GIF LOOP">
-<title>GIF LOOP WIDGET</title>
-<link rel="manifest" href="manifest.webmanifest">
+<title>GIF LOOP WIDGET 2.0</title>
+<link rel="manifest" href="./manifest.webmanifest">
 <style>
-:root{color-scheme:dark;--bg:#111318;--panel:#1c2029;--muted:#9da6b5;--accent:#8b7cff}
+:root{color-scheme:dark;--bg:#111318;--panel:#1c2029;--muted:#9da6b5;--accent:#8b7cff;--line:#343a48}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f7fb;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
-main{width:min(100%,520px);margin:auto;padding:calc(22px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
-h1{font-size:23px;letter-spacing:.04em;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 22px}
-.preview-wrap{width:min(78vw,330px);margin:0 auto 20px;background:#252a35;border-radius:27px;padding:10px;box-shadow:0 18px 45px #0008}
+main{width:min(100%,560px);margin:auto;padding:calc(22px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom))}
+h1{font-size:23px;letter-spacing:.03em;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 20px}
+.preview-wrap{width:min(78vw,330px);margin:0 auto 18px;background:#252a35;border-radius:27px;padding:10px;box-shadow:0 18px 45px #0008}
 .preview{width:100%;aspect-ratio:1;background:#0b0c10;border-radius:19px;display:grid;place-items:center;overflow:hidden}
-.preview img{width:100%;height:100%;object-fit:contain}.empty{text-align:center;color:#818b9b;font-size:13px;padding:20px}
-.controls{display:grid;gap:11px}.button{display:flex;justify-content:center;align-items:center;gap:9px;width:100%;min-height:51px;border:0;border-radius:15px;background:var(--accent);color:white;font-size:15px;font-weight:700;text-decoration:none}
-.button.secondary{background:var(--panel);border:1px solid #343a48}.button:active{opacity:.8}input[type=file]{display:none}
-.status{min-height:20px;text-align:center;color:var(--muted);font-size:12px;margin:12px 0}
-.note{background:var(--panel);border:1px solid #303644;border-radius:16px;padding:14px;color:#b8c0ce;font-size:12px;line-height:1.65;margin-top:20px}
-.section{font-size:13px;font-weight:700;margin:23px 0 9px}.small{font-size:12px;color:var(--muted);line-height:1.6}
-.row{display:flex;gap:10px}.row>*{flex:1}
+.preview img{width:100%;height:100%;object-fit:contain}.empty{text-align:center;color:#818b9b;font-size:13px;padding:20px;line-height:1.7}
+.controls{display:grid;gap:10px}.button{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;min-height:49px;border:0;border-radius:15px;background:var(--accent);color:white;font-size:15px;font-weight:700;text-decoration:none}
+.button.secondary{background:var(--panel);border:1px solid var(--line)}button:disabled{opacity:.45}
+input[type=file]{display:none}.status{min-height:20px;text-align:center;color:var(--muted);font-size:12px;margin:11px 0}
+.section{font-size:14px;font-weight:700;margin:23px 0 10px}
+.library{display:grid;gap:8px}.item{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:9px}
+.thumb{width:54px;height:54px;object-fit:cover;border-radius:9px;background:#0b0c10;flex:none}
+.info{min-width:0;flex:1}.name{font-size:13px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.meta{font-size:11px;color:var(--muted);margin-top:4px}
+.actions{display:flex;gap:6px}.mini{border:1px solid var(--line);background:#252a35;color:#fff;border-radius:10px;padding:8px 9px;font-size:12px}
+.note{background:var(--panel);border:1px solid #303644;border-radius:16px;padding:13px;color:#b8c0ce;font-size:12px;line-height:1.65;margin-top:20px}
+.small{font-size:12px;color:var(--muted);line-height:1.6}.empty-list{font-size:12px;color:var(--muted);padding:12px;text-align:center}
 </style>
 </head>
 <body>
 <main>
-  <h1>GIF LOOP WIDGET</h1>
-  <p class="sub">お気に入りのGIFを、いつでもループ再生。</p>
-
-  <div class="preview-wrap">
-    <div class="preview" id="preview">
-      <div class="empty">ここにGIFが表示されます<br>下のボタンから選択してください</div>
-    </div>
-  </div>
-
+  <h1>GIF LOOP WIDGET <span style="font-size:11px;color:#9da6b5">2.0</span></h1>
+  <p class="sub">お気に入りのGIFをまとめて管理、いつでもループ再生。</p>
+  <div class="preview-wrap"><div class="preview" id="preview"><div class="empty">GIFを追加すると<br>ここでループ再生します</div></div></div>
   <div class="controls">
-    <label class="button" for="picker">＋ GIFを選択</label>
-    <input id="picker" type="file" accept="image/gif,.gif">
-    <button class="button secondary" id="clear">保存したGIFを削除</button>
+    <label class="button" for="picker">＋ GIFを追加</label>
+    <input id="picker" type="file" accept="image/gif,.gif" multiple>
   </div>
-  <div class="status" id="status" role="status">GIFはこの端末内に保存されます</div>
-
-  <div class="section">ホーム画面に追加する方法</div>
-  <div class="small">Safariの共有ボタン →「ホーム画面に追加」で、このプレイヤーをアプリのように起動できます。</div>
-
-  <div class="note">
-    <b>ご注意</b><br>
-    これはiPhoneだけで使えるWeb版プレイヤーです。GIFはアプリ画面内で連続ループします。ホーム画面に追加したWebアプリは、iOSの本物のウィジェットとは異なり、ホーム画面上に常時GIFを表示することはできません。次の段階でWidgetKit版を検討します。
-  </div>
+  <div class="status" id="status" role="status">GIFはこのブラウザ内に保存されます</div>
+  <div class="section">マイGIF</div>
+  <div class="library" id="library"><div class="empty-list">保存したGIFはまだありません。</div></div>
+  <div class="note"><b>保存について</b><br>GIFはこのiPhoneのブラウザ内（IndexedDB）に保存されます。別の端末や別ブラウザとは自動同期されません。大きなGIFを大量に保存すると、端末の空き容量やiOSの管理に影響される場合があります。</div>
+  <div class="section">ホーム画面について</div>
+  <p class="small">Safariの共有ボタン →「ホーム画面に追加」でアプリのように起動できます。ただし、これはWebアプリです。iOSの本物のホーム画面ウィジェットでGIFを常時連続再生する機能は、別途ネイティブアプリ（WidgetKit）が必要です。</p>
 </main>
 <script>
-const picker=document.getElementById('picker');
-const preview=document.getElementById('preview');
-const status=document.getElementById('status');
-const KEY='gif-loop-widget-data-v1';
-let currentURL=null;
-
-function showGIF(src){
-  if(currentURL && currentURL.startsWith('blob:')) URL.revokeObjectURL(currentURL);
-  currentURL=src;
-  preview.replaceChildren();
-  const img=document.createElement('img');
-  img.alt='選択したGIF';
-  img.src=src;
-  preview.appendChild(img);
+const picker=document.getElementById('picker'), preview=document.getElementById('preview');
+const statusEl=document.getElementById('status'), library=document.getElementById('library');
+const DB='gif-loop-widget-db', STORE='gifs'; let db, activeURL=null;
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+function allGifs(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),r=tx.objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+function addGif(record){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite'),r=tx.objectStore(STORE).add(record);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+function removeGif(id){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
+function show(record){if(activeURL)URL.revokeObjectURL(activeURL);activeURL=URL.createObjectURL(record.blob);preview.replaceChildren();const img=new Image();img.alt=record.name;img.src=activeURL;preview.append(img);}
+async function render(){const items=await allGifs();library.replaceChildren();if(!items.length){library.innerHTML='<div class="empty-list">保存したGIFはまだありません。</div>';preview.innerHTML='<div class="empty">GIFを追加すると<br>ここでループ再生します</div>';return;}
+items.forEach(item=>{const row=document.createElement('div');row.className='item';const img=document.createElement('img');img.className='thumb';img.alt='';img.src=URL.createObjectURL(item.blob);const info=document.createElement('div');info.className='info';const name=document.createElement('div');name.className='name';name.textContent=item.name;const meta=document.createElement('div');meta.className='meta';meta.textContent=(item.blob.size/1024/1024).toFixed(2)+' MB';info.append(name,meta);const actions=document.createElement('div');actions.className='actions';const play=document.createElement('button');play.className='mini';play.textContent='再生';play.onclick=()=>{show(item);statusEl.textContent='再生中：'+item.name;};const del=document.createElement('button');del.className='mini';del.textContent='削除';del.onclick=async()=>{if(confirm('「'+item.name+'」を削除しますか？')){await removeGif(item.id);await render();statusEl.textContent='削除しました。';}};actions.append(play,del);row.append(img,info,actions);library.append(row);});
+if(!activeURL)show(items[0]);
 }
-async function persist(file){
-  if(file.size>8*1024*1024){
-    status.textContent='GIFが大きすぎます。8MB以下のGIFを選んでください。';
-    return;
-  }
-  const dataURL=await new Promise((resolve,reject)=>{
-    const reader=new FileReader();
-    reader.onload=()=>resolve(reader.result);
-    reader.onerror=reject;
-    reader.readAsDataURL(file);
-  });
-  try{
-    localStorage.setItem(KEY,dataURL);
-    showGIF(dataURL);
-    status.textContent=`保存しました（${(file.size/1024/1024).toFixed(2)}MB）`;
-  }catch(e){
-    status.textContent='端末の保存容量が足りません。小さめのGIFをお試しください。';
-  }
-}
-picker.addEventListener('change',async e=>{
-  const file=e.target.files?.[0];
-  if(!file)return;
-  if(file.type!=='image/gif' && !file.name.toLowerCase().endsWith('.gif')){
-    status.textContent='GIFファイルを選択してください。';return;
-  }
-  await persist(file);
-  picker.value='';
-});
-document.getElementById('clear').addEventListener('click',()=>{
-  localStorage.removeItem(KEY);
-  if(currentURL?.startsWith('blob:'))URL.revokeObjectURL(currentURL);
-  currentURL=null;
-  preview.innerHTML='<div class="empty">ここにGIFが表示されます<br>下のボタンから選択してください</div>';
-  status.textContent='保存したGIFを削除しました。';
-});
-const saved=localStorage.getItem(KEY);
-if(saved){showGIF(saved);status.textContent='前回保存したGIFを読み込みました。';}
-if('serviceWorker' in navigator && location.protocol.startsWith('http')){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-}
+picker.addEventListener('change',async()=>{const files=[...picker.files];let added=0;for(const file of files){if(file.type!=='image/gif'&&!file.name.toLowerCase().endsWith('.gif'))continue;try{await addGif({name:file.name,blob:file,addedAt:Date.now()});added++;}catch(e){statusEl.textContent='保存できませんでした。空き容量を確認してください。';break;}}picker.value='';await render();if(added)statusEl.textContent=added+'件のGIFを追加しました。';else if(files.length)statusEl.textContent='GIFファイルを選択してください。';});
+(async()=>{try{db=await openDB();await render();}catch(e){statusEl.textContent='保存機能を利用できません。Safariで開き直してください。';}})();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
-</body>
-</html>
+</body></html>
