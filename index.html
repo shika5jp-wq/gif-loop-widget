@@ -37,6 +37,7 @@ input[type=file]{display:none}.status{min-height:20px;text-align:center;color:va
   <div class="controls">
     <label class="button" for="picker">＋ GIFを追加</label>
     <input id="picker" type="file" accept="image/gif,.gif" multiple>
+    <button class="button secondary" id="captureFrame" type="button" disabled>★ この瞬間をお気に入りフレームにする</button>
   </div>
   <div class="status" id="status" role="status">GIFはこのブラウザ内に保存されます</div>
   <div class="section">マイGIF</div>
@@ -48,16 +49,35 @@ input[type=file]{display:none}.status{min-height:20px;text-align:center;color:va
 <script>
 const picker=document.getElementById('picker'), preview=document.getElementById('preview');
 const statusEl=document.getElementById('status'), library=document.getElementById('library');
-const DB='gif-loop-widget-db', STORE='gifs'; let db, activeURL=null;
+const captureFrame=document.getElementById('captureFrame');
+const DB='gif-loop-widget-db', STORE='gifs'; let db, activeURL=null, activeRecord=null;
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 function allGifs(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),r=tx.objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
 function addGif(record){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite'),r=tx.objectStore(STORE).add(record);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+function updateGif(record){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
 function removeGif(id){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
-function show(record){if(activeURL)URL.revokeObjectURL(activeURL);activeURL=URL.createObjectURL(record.blob);preview.replaceChildren();const img=new Image();img.alt=record.name;img.src=activeURL;preview.append(img);}
-async function render(){const items=await allGifs();library.replaceChildren();if(!items.length){library.innerHTML='<div class="empty-list">保存したGIFはまだありません。</div>';preview.innerHTML='<div class="empty">GIFを追加すると<br>ここでループ再生します</div>';return;}
-items.forEach(item=>{const row=document.createElement('div');row.className='item';const img=document.createElement('img');img.className='thumb';img.alt='';img.src=URL.createObjectURL(item.blob);const info=document.createElement('div');info.className='info';const name=document.createElement('div');name.className='name';name.textContent=item.name;const meta=document.createElement('div');meta.className='meta';meta.textContent=(item.blob.size/1024/1024).toFixed(2)+' MB';info.append(name,meta);const actions=document.createElement('div');actions.className='actions';const play=document.createElement('button');play.className='mini';play.textContent='再生';play.onclick=()=>{show(item);statusEl.textContent='再生中：'+item.name;};const del=document.createElement('button');del.className='mini';del.textContent='削除';del.onclick=async()=>{if(confirm('「'+item.name+'」を削除しますか？')){await removeGif(item.id);await render();statusEl.textContent='削除しました。';}};actions.append(play,del);row.append(img,info,actions);library.append(row);});
+function show(record){if(activeURL)URL.revokeObjectURL(activeURL);activeRecord=record;activeURL=URL.createObjectURL(record.blob);preview.replaceChildren();const img=new Image();img.alt=record.name;img.src=activeURL;preview.append(img);captureFrame.disabled=false;}
+async function render(){const items=await allGifs();library.replaceChildren();if(!items.length){library.innerHTML='<div class="empty-list">保存したGIFはまだありません。</div>';preview.innerHTML='<div class="empty">GIFを追加すると<br>ここでループ再生します</div>';activeRecord=null;captureFrame.disabled=true;return;}
+items.forEach(item=>{const row=document.createElement('div');row.className='item';const img=document.createElement('img');img.className='thumb';img.alt='';img.src=URL.createObjectURL(item.favoriteFrame||item.blob);const info=document.createElement('div');info.className='info';const name=document.createElement('div');name.className='name';name.textContent=item.name;const meta=document.createElement('div');meta.className='meta';meta.textContent=(item.blob.size/1024/1024).toFixed(2)+' MB';info.append(name,meta);const actions=document.createElement('div');actions.className='actions';const play=document.createElement('button');play.className='mini';play.textContent='再生';play.onclick=()=>{show(item);statusEl.textContent='再生中：'+item.name;};const del=document.createElement('button');del.className='mini';del.textContent='削除';del.onclick=async()=>{if(confirm('「'+item.name+'」を削除しますか？')){await removeGif(item.id);await render();statusEl.textContent='削除しました。';}};actions.append(play,del);row.append(img,info,actions);library.append(row);});
 if(!activeURL)show(items[0]);
 }
+captureFrame.addEventListener('click',async()=>{
+  if(!activeRecord)return;
+  const img=preview.querySelector('img'); if(!img)return;
+  try{
+    const canvas=document.createElement('canvas');
+    canvas.width=img.naturalWidth; canvas.height=img.naturalHeight;
+    const ctx=canvas.getContext('2d');
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    const frame=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    if(!frame)throw new Error('capture failed');
+    activeRecord.favoriteFrame=frame;
+    await updateGif(activeRecord);
+    statusEl.textContent='お気に入りフレームを保存しました。';
+    await render();
+  }catch(e){statusEl.textContent='フレームを保存できませんでした。別のGIFでお試しください。';}
+});
+
 picker.addEventListener('change',async()=>{const files=[...picker.files];let added=0;for(const file of files){if(file.type!=='image/gif'&&!file.name.toLowerCase().endsWith('.gif'))continue;try{await addGif({name:file.name,blob:file,addedAt:Date.now()});added++;}catch(e){statusEl.textContent='保存できませんでした。空き容量を確認してください。';break;}}picker.value='';await render();if(added)statusEl.textContent=added+'件のGIFを追加しました。';else if(files.length)statusEl.textContent='GIFファイルを選択してください。';});
 (async()=>{try{db=await openDB();await render();}catch(e){statusEl.textContent='保存機能を利用できません。Safariで開き直してください。';}})();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
